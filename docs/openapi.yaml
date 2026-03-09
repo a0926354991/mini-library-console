@@ -1,0 +1,655 @@
+openapi: 3.0.3
+info:
+  title: Library Mini Admin API
+  version: 1.0.0
+  description: |
+    System Design contract for REQ-LIB-001 / ARCH-LIB-001.
+    All APIs return business code and message. Do not rely on HTTP status only.
+servers:
+  - url: http://localhost:8080
+    description: Local runtime
+
+tags:
+  - name: Books
+  - name: Loans
+
+paths:
+  /api/books:
+    post:
+      tags: [Books]
+      summary: '[library-books-001] 新增書籍'
+      description: 建立一本新書籍資料。
+      operationId: postApiBooks
+      x-api-id: library-books-001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostBooksRequestDTO'
+      responses:
+        '200':
+          description: Business result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostBooksResponseDTO'
+              examples:
+                success:
+                  value:
+                    code: '00000'
+                    message: Success
+                    data:
+                      bookId: 1
+                      title: Clean Code
+                      author: Robert C. Martin
+                      totalQuantity: 3
+                      availableQuantity: 3
+                      status: AVAILABLE
+                      createdAt: '2026-03-09T09:00:00Z'
+                validationError:
+                  value:
+                    code: A0002
+                    message: Invalid request data
+                    data: null
+        '500':
+          description: System failure fallback
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostBooksResponseDTO'
+              examples:
+                systemError:
+                  value:
+                    code: B0000
+                    message: System internal error
+                    data: null
+
+    get:
+      tags: [Books]
+      summary: '[library-books-002] 查詢書籍清單'
+      description: 取得書籍清單與可借狀態。
+      operationId: getApiBooks
+      x-api-id: library-books-002
+      parameters:
+        - name: keyword
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Business result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetBooksResponseDTO'
+              examples:
+                success:
+                  value:
+                    code: '00000'
+                    message: Success
+                    data:
+                      items:
+                        - bookId: 1
+                          title: Clean Code
+                          author: Robert C. Martin
+                          totalQuantity: 3
+                          availableQuantity: 2
+                          status: AVAILABLE
+                          createdAt: '2026-03-09T09:00:00Z'
+                          updatedAt: '2026-03-09T10:00:00Z'
+                      page: 1
+                      pageSize: 20
+                      totalItems: 1
+                      totalPages: 1
+        '500':
+          description: System failure fallback
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetBooksResponseDTO'
+              examples:
+                systemError:
+                  value:
+                    code: B0000
+                    message: System internal error
+                    data: null
+
+  /api/loans:
+    post:
+      tags: [Loans]
+      summary: '[library-loans-001] 借出書籍'
+      description: 針對指定書籍建立借閱紀錄。
+      operationId: postApiLoans
+      x-api-id: library-loans-001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostLoansRequestDTO'
+      responses:
+        '200':
+          description: Business result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostLoansResponseDTO'
+              examples:
+                success:
+                  value:
+                    code: '00000'
+                    message: Success
+                    data:
+                      loanId: 101
+                      bookId: 1
+                      borrowerName: Samson
+                      loanStatus: BORROWED
+                      borrowedAt: '2026-03-09T10:10:00Z'
+                outOfStock:
+                  value:
+                    code: A0001
+                    message: Book out of stock
+                    data: null
+                validationError:
+                  value:
+                    code: A0002
+                    message: Invalid request data
+                    data: null
+        '500':
+          description: System failure fallback
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostLoansResponseDTO'
+              examples:
+                systemError:
+                  value:
+                    code: B0000
+                    message: System internal error
+                    data: null
+
+    get:
+      tags: [Loans]
+      summary: '[library-loans-002] 查詢借閱紀錄'
+      description: 取得借閱紀錄清單與狀態。
+      operationId: getApiLoans
+      x-api-id: library-loans-002
+      parameters:
+        - name: loanStatus
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/LoanStatusEnum'
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Business result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetLoansResponseDTO'
+              examples:
+                success:
+                  value:
+                    code: '00000'
+                    message: Success
+                    data:
+                      items:
+                        - loanId: 101
+                          bookId: 1
+                          bookTitle: Clean Code
+                          borrowerName: Samson
+                          loanStatus: BORROWED
+                          borrowedAt: '2026-03-09T10:10:00Z'
+                          returnedAt: null
+                      page: 1
+                      pageSize: 20
+                      totalItems: 1
+                      totalPages: 1
+        '500':
+          description: System failure fallback
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetLoansResponseDTO'
+              examples:
+                systemError:
+                  value:
+                    code: B0000
+                    message: System internal error
+                    data: null
+
+  /api/loans/{loanId}/return:
+    patch:
+      tags: [Loans]
+      summary: '[library-loans-003] 歸還書籍'
+      description: 將借閱紀錄標記為已歸還並恢復書籍可借數量。
+      operationId: patchApiLoansByLoanIdReturn
+      x-api-id: library-loans-003
+      parameters:
+        - name: loanId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchLoansRequestDTO'
+      responses:
+        '200':
+          description: Business result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatchLoansResponseDTO'
+              examples:
+                success:
+                  value:
+                    code: '00000'
+                    message: Success
+                    data:
+                      loanId: 101
+                      loanStatus: RETURNED
+                      returnedAt: '2026-03-09T11:00:00Z'
+                invalidLoanState:
+                  value:
+                    code: A0003
+                    message: Loan not found or already returned
+                    data: null
+        '500':
+          description: System failure fallback
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatchLoansResponseDTO'
+              examples:
+                systemError:
+                  value:
+                    code: B0000
+                    message: System internal error
+                    data: null
+
+components:
+  schemas:
+    ApiBusinessCodeEnum:
+      type: string
+      enum:
+        - '00000'
+        - A0000
+        - A0001
+        - A0002
+        - A0003
+        - B0000
+        - C0000
+
+    BookStatusEnum:
+      type: string
+      enum:
+        - AVAILABLE
+        - BORROWED_OUT
+
+    LoanStatusEnum:
+      type: string
+      enum:
+        - BORROWED
+        - RETURNED
+
+    PostBooksRequestDTO:
+      type: object
+      required:
+        - title
+        - author
+        - totalQuantity
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        author:
+          type: string
+          minLength: 1
+          maxLength: 120
+        totalQuantity:
+          type: integer
+          minimum: 1
+
+    PostBooksDataDTO:
+      type: object
+      required:
+        - bookId
+        - title
+        - author
+        - totalQuantity
+        - availableQuantity
+        - status
+        - createdAt
+      properties:
+        bookId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        author:
+          type: string
+        totalQuantity:
+          type: integer
+        availableQuantity:
+          type: integer
+        status:
+          $ref: '#/components/schemas/BookStatusEnum'
+        createdAt:
+          type: string
+          format: date-time
+
+    PostBooksResponseDTO:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          $ref: '#/components/schemas/ApiBusinessCodeEnum'
+        message:
+          type: string
+        data:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/PostBooksDataDTO'
+
+    GetBooksRequestDTO:
+      type: object
+      description: Query DTO mapping for GET /api/books
+      properties:
+        keyword:
+          type: string
+          maxLength: 200
+        page:
+          type: integer
+          minimum: 1
+          default: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+
+    GetBooksItemDTO:
+      type: object
+      required:
+        - bookId
+        - title
+        - author
+        - totalQuantity
+        - availableQuantity
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        bookId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        author:
+          type: string
+        totalQuantity:
+          type: integer
+        availableQuantity:
+          type: integer
+        status:
+          $ref: '#/components/schemas/BookStatusEnum'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    GetBooksListDataDTO:
+      type: object
+      required:
+        - items
+        - page
+        - pageSize
+        - totalItems
+        - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GetBooksItemDTO'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
+    GetBooksResponseDTO:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          $ref: '#/components/schemas/ApiBusinessCodeEnum'
+        message:
+          type: string
+        data:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/GetBooksListDataDTO'
+
+    PostLoansRequestDTO:
+      type: object
+      required:
+        - bookId
+        - borrowerName
+      properties:
+        bookId:
+          type: integer
+          format: int64
+          minimum: 1
+        borrowerName:
+          type: string
+          minLength: 1
+          maxLength: 60
+
+    PostLoansDataDTO:
+      type: object
+      required:
+        - loanId
+        - bookId
+        - borrowerName
+        - loanStatus
+        - borrowedAt
+      properties:
+        loanId:
+          type: integer
+          format: int64
+        bookId:
+          type: integer
+          format: int64
+        borrowerName:
+          type: string
+        loanStatus:
+          $ref: '#/components/schemas/LoanStatusEnum'
+        borrowedAt:
+          type: string
+          format: date-time
+
+    PostLoansResponseDTO:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          $ref: '#/components/schemas/ApiBusinessCodeEnum'
+        message:
+          type: string
+        data:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/PostLoansDataDTO'
+
+    GetLoansRequestDTO:
+      type: object
+      description: Query DTO mapping for GET /api/loans
+      properties:
+        loanStatus:
+          $ref: '#/components/schemas/LoanStatusEnum'
+        page:
+          type: integer
+          minimum: 1
+          default: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+
+    GetLoansItemDTO:
+      type: object
+      required:
+        - loanId
+        - bookId
+        - bookTitle
+        - borrowerName
+        - loanStatus
+        - borrowedAt
+      properties:
+        loanId:
+          type: integer
+          format: int64
+        bookId:
+          type: integer
+          format: int64
+        bookTitle:
+          type: string
+        borrowerName:
+          type: string
+        loanStatus:
+          $ref: '#/components/schemas/LoanStatusEnum'
+        borrowedAt:
+          type: string
+          format: date-time
+        returnedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    GetLoansListDataDTO:
+      type: object
+      required:
+        - items
+        - page
+        - pageSize
+        - totalItems
+        - totalPages
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GetLoansItemDTO'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalItems:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+
+    GetLoansResponseDTO:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          $ref: '#/components/schemas/ApiBusinessCodeEnum'
+        message:
+          type: string
+        data:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/GetLoansListDataDTO'
+
+    PatchLoansRequestDTO:
+      type: object
+      description: Reserved for future extension; currently no request body fields.
+      additionalProperties: false
+      properties: {}
+
+    PatchLoansDataDTO:
+      type: object
+      required:
+        - loanId
+        - loanStatus
+        - returnedAt
+      properties:
+        loanId:
+          type: integer
+          format: int64
+        loanStatus:
+          $ref: '#/components/schemas/LoanStatusEnum'
+        returnedAt:
+          type: string
+          format: date-time
+
+    PatchLoansResponseDTO:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          $ref: '#/components/schemas/ApiBusinessCodeEnum'
+        message:
+          type: string
+        data:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/PatchLoansDataDTO'
