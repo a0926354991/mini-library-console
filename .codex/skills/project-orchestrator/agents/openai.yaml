@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Orchestrator"
+  short_description: "Drive full SA→Archi→SD→PG→QA pipeline from one Scenario ID"
+  default_prompt: "Use $project-orchestrator to run the full delivery pipeline for SCN-LIB-001."

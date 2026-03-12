@@ -1,0 +1,214 @@
+openapi: 3.1.0
+info:
+  title: Library Mini Admin API
+  version: 1.0.0
+  description: MVP API contract for SCN-LIB-001
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/books:
+    get:
+      summary: "[library-books-001] List books"
+      operationId: getApiBooks
+      x-api-id: library-books-001
+      responses:
+        '200':
+          description: Book list loaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetBooksResponseDTO'
+    post:
+      summary: "[library-books-002] Create book"
+      operationId: postApiBooks
+      x-api-id: library-books-002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostBooksRequestDTO'
+      responses:
+        '200':
+          description: Book created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostBooksResponseDTO'
+  /api/books/{bookId}/borrow-records:
+    post:
+      summary: "[library-borrow-records-001] Borrow book"
+      operationId: postApiBooksBookIdBorrowRecords
+      x-api-id: library-borrow-records-001
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostBorrowRecordsRequestDTO'
+      responses:
+        '200':
+          description: Borrow record created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostBorrowRecordsResponseDTO'
+  /api/borrow-records/{recordId}/return:
+    patch:
+      summary: "[library-borrow-records-002] Return borrowed book"
+      operationId: patchApiBorrowRecordsRecordIdReturn
+      x-api-id: library-borrow-records-002
+      parameters:
+        - name: recordId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Borrow record returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatchBorrowRecordsResponseDTO'
+components:
+  schemas:
+    ApiResponseCode:
+      type: string
+      enum: [00000, A0001, A0002, A0003, A0004, B0000]
+    BookStatusEnum:
+      type: string
+      enum: [AVAILABLE, BORROWED]
+    BookItemDTO:
+      type: object
+      required: [bookId, title, author, totalCopies, availableCopies, status, activeBorrowRecordId]
+      properties:
+        bookId:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        totalCopies:
+          type: integer
+          minimum: 1
+        availableCopies:
+          type: integer
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/BookStatusEnum'
+        borrowerName:
+          type: string
+          nullable: true
+        activeBorrowRecordId:
+          type: string
+          nullable: true
+    BorrowRecordItemDTO:
+      type: object
+      required: [recordId, bookId, borrowerName, status]
+      properties:
+        recordId:
+          type: string
+        bookId:
+          type: string
+        borrowerName:
+          type: string
+        status:
+          type: string
+          enum: [BORROWED, RETURNED]
+    GetBooksDataDTO:
+      type: object
+      required: [books]
+      properties:
+        books:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookItemDTO'
+    GetBooksResponseDTO:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          $ref: '#/components/schemas/ApiResponseCode'
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/GetBooksDataDTO'
+    PostBooksRequestDTO:
+      type: object
+      required: [title, author, totalCopies]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        author:
+          type: string
+          minLength: 1
+        totalCopies:
+          type: integer
+          minimum: 1
+    PostBooksDataDTO:
+      type: object
+      required: [book]
+      properties:
+        book:
+          $ref: '#/components/schemas/BookItemDTO'
+    PostBooksResponseDTO:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          $ref: '#/components/schemas/ApiResponseCode'
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PostBooksDataDTO'
+    PostBorrowRecordsRequestDTO:
+      type: object
+      required: [borrowerName]
+      properties:
+        borrowerName:
+          type: string
+          minLength: 1
+    PostBorrowRecordsDataDTO:
+      type: object
+      required: [book, borrowRecord]
+      properties:
+        book:
+          $ref: '#/components/schemas/BookItemDTO'
+        borrowRecord:
+          $ref: '#/components/schemas/BorrowRecordItemDTO'
+    PostBorrowRecordsResponseDTO:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          $ref: '#/components/schemas/ApiResponseCode'
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PostBorrowRecordsDataDTO'
+    PatchBorrowRecordsDataDTO:
+      type: object
+      required: [book, borrowRecord]
+      properties:
+        book:
+          $ref: '#/components/schemas/BookItemDTO'
+        borrowRecord:
+          $ref: '#/components/schemas/BorrowRecordItemDTO'
+    PatchBorrowRecordsResponseDTO:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          $ref: '#/components/schemas/ApiResponseCode'
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PatchBorrowRecordsDataDTO'

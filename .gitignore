@@ -1,1 +1,7 @@
 .env
+.m2/
+/package-lock.json
+**/node_modules/
+apps/api/library-mini-admin-api/target/
+apps/web/library-mini-admin-web/playwright-report/
+apps/web/library-mini-admin-web/test-results/

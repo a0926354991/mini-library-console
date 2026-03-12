@@ -1,0 +1,50 @@
+:root {
+  color: #35261e;
+  background:
+    radial-gradient(circle at top left, rgba(240, 214, 179, 0.35), transparent 24rem),
+    linear-gradient(180deg, #f6efe4, #efe5d8 48%, #f8f3eb 100%);
+  font-family: 'Avenir Next', 'Noto Sans TC', sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.page-shell {
+  min-height: 100vh;
+}
+
+.page-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+}

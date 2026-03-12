@@ -1,8 +1,10 @@
 const childProcess = require("child_process");
+const fs = require("fs");
 const path = require("path");
 
 const projectRootPath = path.resolve(__dirname, "..");
 const apiRootPath = path.join(projectRootPath, "apps", "api", "library-mini-admin-api");
+const mavenRepositoryPath = path.join(projectRootPath, ".m2", "repository");
 const mavenArguments = process.argv.slice(2);
 
 if (mavenArguments.length === 0) {
@@ -12,9 +14,12 @@ if (mavenArguments.length === 0) {
 
 const isWindowsPlatform = process.platform === "win32";
 const command = isWindowsPlatform ? "cmd.exe" : "./mvnw";
+const sharedArguments = [`-Dmaven.repo.local=${mavenRepositoryPath}`];
 const commandArguments = isWindowsPlatform
-  ? ["/d", "/s", "/c", "mvnw.cmd", ...mavenArguments]
-  : mavenArguments;
+  ? ["/d", "/s", "/c", "mvnw.cmd", ...sharedArguments, ...mavenArguments]
+  : [...sharedArguments, ...mavenArguments];
+
+fs.mkdirSync(mavenRepositoryPath, { recursive: true });
 
 const childProcessHandle = childProcess.spawn(command, commandArguments, {
   cwd: apiRootPath,

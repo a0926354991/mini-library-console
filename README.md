@@ -256,3 +256,42 @@ Playwright 官方文件也建議以 test id 作為最 resilient 的定位方式�
 - QA：可接 Playwright MCP 協助走 UI、生成/修正 smoke spec
 
 Codex 支援在 CLI/IDE 連 MCP servers。
+
+---
+
+## 使用 Orchestrator 一鍵跑完整流程
+
+若你已建立 `orchestrator` agent 與 `project-orchestrator` skill，可以不用手動切換 SA/Archi/SD/PG/QA。
+
+### 1. IDE Plugin（推薦）
+
+在 IDE 的 Codex 對話視窗直接貼這段：
+
+```text
+請使用 $project-orchestrator 針對 SCN-LIB-001 執行完整流程（SA → Archi → SD → PG → QA），每個階段都要驗證 deliverable 檔案是否存在；若 QA 失敗，請回到 PG 修正後再重測，最多重試 2 次，最後回報各階段結果與交付檔案清單。
+```
+
+### 2. 你會得到的效果
+
+- 自動依序執行：SA → Archi → SD → PG → QA
+- 每個 phase 會檢查對應 deliverable 是否存在
+- QA 失敗會回到 PG 修正並重測（依 orchestrator 規則重試）
+
+### 3. 建議前置檢查
+
+- 先確認專案已完成依賴安裝（例如 `npm run setup`）
+- 在進入 PG/QA 階段前，建議啟動前後端服務：
+
+```bash
+npm run dev
+```
+
+- 確認服務埠：`8080`（API）、`5173`（Web）
+
+### 4. CLI（可選）
+
+若你使用 CLI，也可在專案根目錄執行：
+
+```bash
+codex --agent orchestrator '請使用 $project-orchestrator 針對 SCN-LIB-001 執行完整流程（SA → Archi → SD → PG → QA）。'
+```

@@ -23,3 +23,7 @@ config_file = "agents/pg.toml"
 [agents.qa]
 description = "負責撰寫 E2E 測試腳本，確保核心使用者旅程的穩定性，並驗證非功能性需求 (NFR)。"
 config_file = "agents/qa.toml"
+
+[agents.orchestrator]
+description = "接受一個 Scenario ID，自動依序驅動 SA → Archi → SD → PG → QA 完成完整交付流程，並在 QA 失敗時觸發 PG 重試（最多 2 次）。Orchestrator 本身不直接寫程式碼，只負責協調。"
+config_file = "agents/orchestrator.toml"
